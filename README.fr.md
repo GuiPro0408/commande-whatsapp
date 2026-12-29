@@ -4,6 +4,8 @@
 
 Une page de commande pour un petit commerce de bouche à Maurice. Le client choisit dans le menu, la page écrit la commande, et il l'envoie lui-même par WhatsApp. Le commerçant répond dans la conversation, comme il le fait déjà.
 
+**[Essayer la démonstration](https://kwin-lari.guillaumejuste.com)**
+
 ![Le menu, le panier et le message prêt, sur téléphone](docs/portfolio/telephones.png)
 
 > **Démonstration.** « Kwin Lari » est un commerce inventé. Ses prix, ses horaires et ses zones de livraison aussi. Le bandeau en haut du menu et la première ligne du message le rappellent.
@@ -79,13 +81,13 @@ La commande demande un e-mail et un mot de passe d'au moins 12 caractères. Il n
 
 ## Mettre en ligne
 
-Le projet n'est pas en ligne. Avant de l'y mettre :
+La démonstration est en ligne : [kwin-lari.guillaumejuste.com](https://kwin-lari.guillaumejuste.com). Pour mettre en ligne son propre commerce :
 
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` en `https`, `SESSION_SECURE_COOKIE=true` ;
 - pour un vrai commerce, `SHOP_DEMO=false` et une base créée **sans** `--seed`. `php artisan shop:owner` crée alors un commerce vide, à remplir dans l'espace commerçant ;
 - compression gzip ou brotli sur le serveur web, et cache long sur `/build` ;
 - `php artisan inertia:start-ssr` gardé actif par un superviseur, et relancé après chaque `npm run build` ;
-- derrière un proxy ou un CDN, le déclarer avec `trustProxies` dans `bootstrap/app.php` ;
+- derrière un proxy ou un CDN, régler `TRUSTED_PROXIES` : ses adresses, ou `*` si lui seul peut joindre le serveur ;
 - `upload_max_filesize` à 8 Mo dans PHP. Les photos sont réduites dans le navigateur avant l'envoi, c'est une marge ;
 - sauvegarder la base et `storage/app/public`.
 

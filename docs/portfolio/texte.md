@@ -1,6 +1,6 @@
 # Texte pour le portfolio
 
-Projet personnel. Le commerce est inventé, aucun client ne l'utilise, et la page n'est pas en ligne : à garder clair partout où ce texte est repris.
+Projet personnel. Le commerce est inventé, aucun client ne l'utilise, et la page en ligne (https://kwin-lari.guillaumejuste.com) est une démonstration : à garder clair partout où ce texte est repris.
 
 Une version courte de ce texte est publiée dans le portfolio (`ProjectSeeder`), avec un lien vers ce dépôt.
 

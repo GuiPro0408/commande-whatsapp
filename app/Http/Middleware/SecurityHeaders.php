@@ -19,6 +19,8 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'");
+        // Un CDN n'ajoute rien à la page : Cloudflare y mettrait son script de statistiques.
+        $response->headers->set('Cache-Control', 'no-cache, no-transform, private');
 
         return $response;
     }
