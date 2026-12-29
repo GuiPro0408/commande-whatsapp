@@ -26,7 +26,7 @@ class DemoSeeder extends Seeder
         }
 
         DB::transaction(function (): void {
-            Shop::create(['name' => 'Kwin Lari', 'whatsapp_number' => config('shop.demo_whatsapp') ?: null]);
+            Shop::create(['name' => 'Kwin Lari']);
 
             // Horaires larges, pour que la démonstration soit utilisable toute la journée.
             foreach (range(1, 7) as $weekday) {

@@ -18,11 +18,13 @@ class MenuController extends Controller
 
         $schedule = OpeningSchedule::fromDatabase();
         $now = now();
+        $shop = Shop::current();
 
         return Inertia::render('menu', [
             'locale' => $locale,
             'shop' => [
-                'name' => Shop::current()->name,
+                'name' => $shop->name,
+                'whatsapp' => $shop->whatsAppNumber(),
                 'demo' => config('shop.demo'),
                 'status' => $schedule->statusAt($now),
                 'slots' => $schedule->slotsAt($now),

@@ -8,7 +8,7 @@ export type ShopStatus = {
 };
 
 /** `slots` : quarts d'heure encore possibles avant la fermeture. */
-export type Shop = { name: string; demo: boolean; status: ShopStatus; slots: string[] };
+export type Shop = { name: string; demo: boolean; whatsapp: string | null; status: ShopStatus; slots: string[] };
 
 export type DeliveryZone = { id: number; name: string; fee: number };
 

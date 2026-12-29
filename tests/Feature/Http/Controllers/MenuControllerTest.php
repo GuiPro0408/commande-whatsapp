@@ -122,4 +122,25 @@ class MenuControllerTest extends TestCase
         $response->assertOk();
         $this->assertSame([], $response->headers->getCookies());
     }
+
+    public function test_shop_number_takes_precedence_over_the_demo_number(): void
+    {
+        config(['shop.demo' => true, 'shop.demo_whatsapp' => '+230 5999 9999']);
+
+        $demoNumber = $this->get('/');
+        Shop::current()->update(['whatsapp_number' => '5000 0000']);
+        $ownNumber = $this->get('/');
+
+        $demoNumber->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', '23059999999'));
+        $ownNumber->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', '23050000000'));
+    }
+
+    public function test_real_shop_never_uses_the_demo_number(): void
+    {
+        config(['shop.demo' => false, 'shop.demo_whatsapp' => '+230 5999 9999']);
+
+        $response = $this->get('/');
+
+        $response->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', null));
+    }
 }

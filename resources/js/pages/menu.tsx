@@ -56,6 +56,13 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
         setHasRemovedItems(false);
     };
 
+    // Le client garde son prénom et son adresse pour la prochaine fois, pas sa commande.
+    const startOver = () => {
+        setCart(noLines);
+        changeCheckout({ note: '', time: null });
+        closeCart();
+    };
+
     const changeCheckout = (changes: Partial<Checkout>) => setCheckout((current) => ({ ...current, ...changes }));
     const other = locale === 'fr' ? { locale: 'en', href: '/en' } : { locale: 'fr', href: '/' };
 
@@ -156,6 +163,7 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
                     onCheckoutChange={changeCheckout}
                     onQuantityChange={(key, quantity) => setCart((current) => setQuantity(current, key, quantity))}
                     hasRemovedItems={hasRemovedItems}
+                    onOrderSent={startOver}
                     onClose={closeCart}
                 />
             </Sheet>

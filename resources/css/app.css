@@ -129,3 +129,20 @@
         }
     }
 }
+
+@layer components {
+    /* Bulle de message envoyé : claire, avec sa pointe en haut à droite. */
+    .bubble {
+        background: #dcf8d0;
+        border-radius: 14px 0 14px 14px;
+    }
+
+    .bubble::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -11px;
+        border-top: 14px solid #dcf8d0;
+        border-right: 12px solid transparent;
+    }
+}
