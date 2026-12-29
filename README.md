@@ -4,6 +4,8 @@
 
 An ordering page for a small food shop in Mauritius. Customers pick from the menu, the page writes the order, and they send it themselves on WhatsApp. The shop replies in the chat, as it already does.
 
+**[Try the demo](https://kwin-lari.guillaumejuste.com)**
+
 ![The menu, the cart and the message ready to send, on a phone](docs/portfolio/telephones.png)
 
 > **This is a demo.** "Kwin Lari" is an invented shop, and so are its prices, opening hours and delivery areas. The banner above the menu and the first line of the message say so.
@@ -79,13 +81,13 @@ The command asks for an email and a password of at least 12 characters. There is
 
 ## Going live
 
-The project is not online. Before putting it there:
+The demo is online at [kwin-lari.guillaumejuste.com](https://kwin-lari.guillaumejuste.com). To put your own shop online:
 
 - `APP_ENV=production`, `APP_DEBUG=false`, an `https` `APP_URL`, `SESSION_SECURE_COOKIE=true`;
 - for a real shop, `SHOP_DEMO=false` and a database created **without** `--seed`. `php artisan shop:owner` then creates an empty shop, to be filled in from the shop area;
 - gzip or brotli compression on the web server, and long caching on `/build`;
 - `php artisan inertia:start-ssr` kept running by a supervisor, and restarted after each `npm run build`;
-- behind a proxy or a CDN, declare it with `trustProxies` in `bootstrap/app.php`;
+- behind a proxy or a CDN, set `TRUSTED_PROXIES`: its addresses, or `*` when nothing else can reach the server;
 - `upload_max_filesize` at 8 MB in PHP. Photos are reduced in the browser before upload, so this is a safety margin;
 - back up the database and `storage/app/public`.
 
