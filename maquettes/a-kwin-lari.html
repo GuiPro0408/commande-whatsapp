@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Direction A · Kwin Lari</title>
+<style>
+@font-face{font-family:Enseigne;src:url(polices/MontserratItalic.ttf);font-weight:100 900}
+@font-face{font-family:Texte;src:url(polices/UbuntuSans.ttf);font-weight:100 800;font-stretch:75% 100%}
+:root{--mur:#FFC526;--petrole:#063A48;--email:#fff;--piment:#A3150C}
+*{box-sizing:border-box;margin:0}
+body{background:var(--mur);color:var(--petrole);font:500 16px/1.3 Texte;width:390px;height:844px;overflow:hidden;position:relative}
+.demo{background:var(--email);text-align:center;font-size:14px;font-weight:600;padding:6px}
+header{padding:16px 20px 12px;position:relative}
+h1{font:900 63px/.8 Enseigne;letter-spacing:-.045em;text-shadow:3px 3px 0 #fff;transform:rotate(-4deg);transform-origin:0 100%;margin:14px 0 14px -3px;white-space:nowrap}
+.etat{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.etat i{width:12px;height:12px;border-radius:50%;background:#0B6B3A;outline:3px solid #fff}
+.lang{margin-left:auto;background:none;border:2px solid;border-radius:8px;color:inherit;font:700 16px Texte;width:52px;height:44px}
+h2{font:900 25px/1 Enseigne;letter-spacing:-.02em;padding:0 20px 8px;border-bottom:4px solid}
+li{list-style:none;display:grid;grid-template-columns:98px 1fr 56px;gap:14px;align-items:center;padding:11px 20px 11px 14px;border-bottom:2px solid}
+ul{padding:0}
+h3{font-size:21px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+li p{font-size:15.5px;margin:3px 0 4px;line-height:1.22}
+.prix{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.plus{width:56px;height:56px;border-radius:50%;border:0;background:var(--petrole);color:var(--mur);display:grid;place-items:center;position:relative}
+.plus b{position:absolute;top:-5px;right:-5px;background:#fff;color:var(--petrole);border:2px solid var(--petrole);border-radius:14px;min-width:27px;height:27px;font:800 16px/23px Texte}
+.fini .assiette{filter:grayscale(1)}.fini .stop{font-weight:800;font-size:16px;color:#fff;background:var(--piment);width:max-content;padding:2px 9px;border-radius:5px;transform:rotate(-2deg)}
+.bas{position:absolute;inset:auto 0 0;background:var(--petrole);color:#fff;padding:0 0 18px;border-top:6px solid #fff}
+nav{display:flex;padding:0 8px}
+nav a{flex:1;text-align:center;font-weight:700;font-size:17px;height:54px;line-height:54px;color:#fff;text-decoration:none}
+nav a.ici{color:var(--mur);box-shadow:inset 0 5px var(--mur)}
+.panier{margin:4px 14px 0;width:362px;height:66px;border:0;border-radius:12px;background:var(--mur);color:var(--petrole);font:800 20px Texte;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.panier span:last-child{font-size:24px}
+</style>
+<p class="demo">Démonstration : ce snack n’existe pas</p>
+<header><h1>Kwin Lari</h1><div class="etat"><i></i>Ouvert jusqu’à 20 h<button class="lang" lang="en" aria-label="English">EN</button></div></header>
+<h2>Salé</h2><ul id="l"></ul>
+<div class="bas"><nav><a class="ici" href="#">Salé</a><a href="#">Mines</a><a href="#">Sucré</a><a href="#">Boissons</a></nav><button class="panier"><span>Mon panier · 3</span><span>Rs 145</span></button></div>
+<script>
+const as=x=>`<svg class="assiette" viewBox="0 0 100 100" width="98" height="98" aria-hidden="true"><circle cx="50" cy="52" r="47" fill="#063A48"/><circle cx="50" cy="50" r="47" fill="#fff" stroke="#063A48" stroke-width="4"/><circle cx="50" cy="50" r="34" fill="#F3F6F5" stroke="#C9D8DA" stroke-width="1.5"/>${x}</svg>`
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647
+const boule=(x,y)=>{let o=`<circle cx="${x}" cy="${y}" r="12.5" fill="#B4610F"/><circle cx="${x-1}" cy="${y-1.5}" r="11" fill="#DB8A1E"/>`;for(let i=0;i<9;i++){const a=r()*6.3,d=r()*8.5;o+=`<circle cx="${x-1+d*Math.cos(a)}" cy="${y-1.5+d*Math.sin(a)}" r="${1+r()*.9}" fill="${['#3F7A2A','#F6C25B','#A3150C','#8F4A0B'][i%4]}"/>`}return o}
+const gp=[[37,40],[61,37],[31,60],[51,57],[70,59],[48,74]].map(p=>boule(...p)).join('')
+const sam=[[38,42,-12],[62,46,22],[47,66,4]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-18 13 0-17 18 13Z" fill="#B4610F" stroke="#B4610F" stroke-width="4" stroke-linejoin="round"/><path d="M-15 11 0-14 15 11Z" fill="#E9A437" stroke="#E9A437" stroke-width="3" stroke-linejoin="round"/><path d="M-9 8 3-9M1 10 9 1" stroke="#C9781A" stroke-width="2" stroke-linecap="round"/></g>`).join('')
+const dp=`<circle cx="47" cy="48" r="28.5" fill="#C98F2B"/><circle cx="47" cy="46.5" r="28" fill="#F6D67E"/><ellipse cx="33" cy="42" rx="3" ry="2.0999999999999996" fill="#CF9733"/><ellipse cx="45" cy="33" rx="2.2" ry="1.54" fill="#CF9733"/><ellipse cx="58" cy="36" rx="3" ry="2.0999999999999996" fill="#CF9733"/><ellipse cx="30" cy="54" rx="2" ry="1.4" fill="#CF9733"/><ellipse cx="66" cy="46" rx="2.2" ry="1.54" fill="#CF9733"/><ellipse cx="42" cy="46" rx="2.4" ry="1.68" fill="#CF9733"/><ellipse cx="53" cy="28" rx="1.6" ry="1.1199999999999999" fill="#CF9733"/><g transform="rotate(-24 54 60)"><path d="M26 58a28 25 0 0 0 56 0Z" fill="#B87A1C"/><path d="M26 56a28 24 0 0 0 56 0Z" fill="#FBE49C"/><g fill="#CF9733"><ellipse cx="42" cy="64" rx="3" ry="2"/><ellipse cx="56" cy="70" rx="2.6" ry="1.8"/><ellipse cx="66" cy="62" rx="3" ry="2"/></g></g><path d="M63 27q8-5 13 2t3 13-9 3-10-8 3-10Z" fill="#A3150C"/><g fill="#E2523A"><circle cx="69" cy="32" r="2.4"/><circle cx="74" cy="38" r="2"/></g><path d="M66 38l4 2" stroke="#3F7A2A" stroke-width="2.4" stroke-linecap="round"/>`
+const bk=[[40,42],[61,44],[36,62],[56,64]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11.5" fill="#B9A183"/><circle cx="${x-1}" cy="${y-1}" r="10.3" fill="#EADBC2"/>`).join('')
+const P=[['Dholl puri','La paire, avec rougaille et cari gros pois','Rs 45',dp,1],['Gato pima','Six pièces, frits à la commande','Rs 60',gp,0],['Samoussas','Légumes, poulet ou poisson','dès Rs 50',sam,2],['Boulettes','',0,bk]]
+l.innerHTML=P.map(p=>p[2]?`<li>${as(p[3])}<div><h3>${p[0]}</h3><p>${p[1]}</p><span class="prix">${p[2]}</span></div><button class="plus" aria-label="Ajouter ${p[0]}"><svg width="28" height="28" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M14 4v20M4 14h20"/></svg>${p[4]?`<b>${p[4]}</b>`:''}</button></li>`:`<li class="fini">${as(p[3])}<div><h3>${p[0]}</h3><p class="stop">Épuisé aujourd’hui</p></div></li>`).join('')
+</script></html>
