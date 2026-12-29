@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#FFC526">
-        @if (config('shop.demo'))
+        @if (config('shop.demo') || request()->is('gestion*'))
             <meta name="robots" content="noindex">
         @endif
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

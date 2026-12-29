@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
         ]);
         $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->redirectTo(guests: fn () => route('login'), users: fn () => route('merchant.products.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
