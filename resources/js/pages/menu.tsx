@@ -72,7 +72,7 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
     };
 
     const changeCheckout = (changes: Partial<Checkout>) => setCheckout((current) => ({ ...current, ...changes }));
-    const other = locale === 'fr' ? { locale: 'en', href: '/en' } : { locale: 'fr', href: '/' };
+    const other = locale === 'fr' ? { locale: 'en', href: '/' } : { locale: 'fr', href: '/fr' };
 
     return (
         <>

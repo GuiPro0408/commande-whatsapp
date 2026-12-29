@@ -33,7 +33,7 @@ class MenuControllerTest extends TestCase
         Product::factory()->for($savoury)->create(['name_fr' => 'Deuxième', 'position' => 2]);
         Product::factory()->for($savoury)->create(['name_fr' => 'Premier', 'position' => 1]);
 
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('menu')
@@ -52,7 +52,7 @@ class MenuControllerTest extends TestCase
             'name_fr' => 'Gâteau piment', 'name_en' => '', 'description_fr' => 'Six pièces', 'description_en' => null,
         ]);
 
-        $response = $this->get('/en');
+        $response = $this->get('/');
 
         $response->assertOk()->assertSee('<html lang="en">', false)->assertInertia(fn (Assert $page) => $page
             ->where('locale', 'en')
@@ -70,7 +70,7 @@ class MenuControllerTest extends TestCase
         $extras = OptionGroup::factory()->for($product)->create(['multiple' => true]);
         Option::factory()->for($extras, 'group')->create(['extra_price' => 5]);
 
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertInertia(fn (Assert $page) => $page
             ->where('menu.0.products.0.startingPrice', 110)
@@ -82,7 +82,7 @@ class MenuControllerTest extends TestCase
         $chilli = OptionGroup::factory()->for(Product::factory()->create(['price' => 45]))->create();
         Option::factory()->count(2)->for($chilli, 'group')->create(['extra_price' => 0]);
 
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertInertia(fn (Assert $page) => $page
             ->where('menu.0.products.0.startingPrice', 45)
@@ -93,7 +93,7 @@ class MenuControllerTest extends TestCase
     {
         Product::factory()->create(['sold_out' => true]);
 
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertInertia(fn (Assert $page) => $page->where('menu.0.products.0.soldOut', true));
     }
@@ -103,9 +103,9 @@ class MenuControllerTest extends TestCase
         OpeningHour::factory()->create(['weekday' => 1, 'opens_at' => '10:00', 'closes_at' => '20:00']);
         $this->travelTo('2026-12-28 05:59:00 UTC');
 
-        $closed = $this->get('/');
+        $closed = $this->get('/fr');
         $this->travelTo('2026-12-28 06:00:00 UTC');
-        $open = $this->get('/');
+        $open = $this->get('/fr');
 
         $closed->assertInertia(fn (Assert $page) => $page
             ->where('shop.status.open', false)
@@ -117,7 +117,7 @@ class MenuControllerTest extends TestCase
 
     public function test_visitor_receives_no_cookie(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertOk();
         $this->assertSame([], $response->headers->getCookies());
@@ -127,9 +127,9 @@ class MenuControllerTest extends TestCase
     {
         config(['shop.demo' => true, 'shop.demo_whatsapp' => '+230 5999 9999']);
 
-        $demoNumber = $this->get('/');
+        $demoNumber = $this->get('/fr');
         Shop::current()->update(['whatsapp_number' => '5000 0000']);
-        $ownNumber = $this->get('/');
+        $ownNumber = $this->get('/fr');
 
         $demoNumber->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', '23059999999'));
         $ownNumber->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', '23050000000'));
@@ -139,7 +139,7 @@ class MenuControllerTest extends TestCase
     {
         config(['shop.demo' => false, 'shop.demo_whatsapp' => '+230 5999 9999']);
 
-        $response = $this->get('/');
+        $response = $this->get('/fr');
 
         $response->assertInertia(fn (Assert $page) => $page->where('shop.whatsapp', null));
     }

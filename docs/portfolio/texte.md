@@ -28,6 +28,8 @@ Projet personnel. Le commerce est inventé, aucun client ne l'utilise, et la pag
 
 ## Images
 
+Les captures client sont en anglais, celle de l'espace commerçant en français, sa seule langue.
+
 | Fichier | Taille | Usage proposé |
 | --- | --- | --- |
 | `ordinateur-message.png` | 2400 × 1650 | Image principale |

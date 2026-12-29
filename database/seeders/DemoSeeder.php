@@ -33,7 +33,7 @@ class DemoSeeder extends Seeder
                 OpeningHour::create(['weekday' => $weekday, 'opens_at' => '07:00', 'closes_at' => '23:00']);
             }
 
-            foreach ([['Zone A (exemple)', 50], ['Zone B (exemple)', 100]] as $position => [$name, $fee]) {
+            foreach ([['Zone A (demo)', 50], ['Zone B (demo)', 100]] as $position => [$name, $fee]) {
                 DeliveryZone::create(['name' => $name, 'fee' => $fee, 'position' => $position]);
             }
 
@@ -102,7 +102,7 @@ class DemoSeeder extends Seeder
                     'fr' => ['Boulettes', 'Six pièces, bouillon et sauce à l’ail'],
                     'en' => ['Boulettes', 'Six dumplings, broth and garlic sauce']],
             ]],
-            ['fr' => 'Mines et bols', 'en' => 'Noodles and bowls', 'products' => [
+            ['fr' => 'Mines et bols', 'en' => 'Noodles & rice', 'products' => [
                 ['image' => 'mine-frite', 'price' => 130,
                     'fr' => ['Mine frite', 'Nouilles sautées au wok, sauce à l’ail'],
                     'en' => ['Mine frite', 'Wok-fried noodles, garlic sauce'],
