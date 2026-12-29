@@ -130,3 +130,7 @@ Code comments and commit messages are in French.
 
 - The 13 dish illustrations (`database/demo`) were drawn for this project. No outside photo is used.
 - Ubuntu Sans and Montserrat are served by the site. Their licences are in `resources/fonts`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The two fonts keep their own licences.

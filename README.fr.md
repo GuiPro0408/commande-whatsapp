@@ -128,3 +128,7 @@ En 3G lente avec un processeur ralenti quatre fois, le menu est lisible après 2
 
 - Les 13 illustrations de plats (`database/demo`) ont été dessinées pour ce projet. Aucune photo extérieure n'est utilisée.
 - Ubuntu Sans et Montserrat sont servies par le site. Leurs licences sont dans `resources/fonts`.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE). Les deux polices gardent leurs propres licences.
