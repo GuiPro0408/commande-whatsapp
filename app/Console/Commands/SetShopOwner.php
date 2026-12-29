@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Shop;
 use App\Models\User;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -51,6 +52,9 @@ class SetShopOwner extends Command
             'password' => $password,
             'remember_token' => Str::random(60),
         ])->save();
+
+        // Sans données de démonstration, le commerce n'existe pas encore : tout se règle ensuite dans l'espace commerçant.
+        Shop::query()->firstOr(fn () => Shop::create(['name' => config('app.name')]));
 
         $this->components->info('Compte enregistré. Connexion : '.route('login'));
 

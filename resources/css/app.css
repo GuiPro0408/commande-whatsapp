@@ -36,13 +36,23 @@
         background: var(--color-turmeric);
         color: var(--color-petrol);
         -webkit-tap-highlight-color: transparent;
+        /* Au clavier, un bouton atteint ne reste jamais caché derrière la barre du bas. */
+        scroll-padding-bottom: 11rem;
+    }
+
+    @media (width >= 64rem) {
+        html {
+            scroll-padding-bottom: 1rem;
+        }
     }
 
     body {
         font-weight: 500;
     }
 
-    :focus-visible {
+    /* Le bouton horloge de Chrome est interne au champ, qui n'a alors que :focus-within. */
+    :focus-visible,
+    [type='time']:focus-within {
         outline: 4px solid var(--color-petrol);
         outline-offset: 3px;
         border-radius: 4px;
@@ -64,6 +74,11 @@
         overflow: hidden;
     }
 
+    /* Appui déjà pris en compte, la page finit de charger. */
+    button[aria-busy='true'] {
+        opacity: 0.6;
+    }
+
     /* Panneaux : montent du bas sur téléphone, entrent par la droite sur ordinateur. */
     .sheet {
         position: fixed;
@@ -77,7 +92,7 @@
     }
 
     .sheet::backdrop {
-        background: rgb(6 58 72 / 0.6);
+        background: rgb(6 58 72 / 0.82);
     }
 
     .sheet-product {

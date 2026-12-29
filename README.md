@@ -1,58 +1,128 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Commande WhatsApp
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Une page de commande pour un petit commerce de bouche à Maurice. Le client choisit dans le menu, la page écrit la commande, et il l'envoie lui-même par WhatsApp. Le commerçant répond dans la conversation, comme il le fait déjà.
 
-## About Laravel
+![Le menu, le panier et le message prêt, sur téléphone](docs/portfolio/telephones.png)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> **Démonstration.** « Kwin Lari » est un commerce inventé. Ses prix, ses horaires et ses zones de livraison aussi. Le bandeau en haut du menu et la première ligne du message le rappellent.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Ce que fait la page
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Pour le client, en français et en anglais**
 
-## Learning Laravel
+- menu par catégorie, options, quantités, panier toujours sous le pouce ;
+- retrait ou livraison, heure souhaitée, prénom, note ;
+- message WhatsApp lisible, avec un bouton pour le copier ;
+- commande bloquée, avec une explication, quand le commerce est fermé.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Pour le commerçant, sur `/gestion`**
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- produits, options, photos, catégories ;
+- « Épuisé » en un geste ;
+- nom, numéro WhatsApp, horaires, zones et frais de livraison.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+**Volontairement absent :** paiement en ligne, comptes clients, suivi de commande, plusieurs boutiques, statistiques.
 
-## Agentic Development
+## Les règles du projet
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Aucune donnée client sur le serveur.** Le panier, le prénom, l'adresse et la note restent dans le navigateur. Le menu n'utilise ni session ni cookie.
+- **Les prix viennent du serveur.** Le navigateur envoie des identifiants et des quantités, jamais un montant. Le total est recalculé avant d'écrire le message.
+- **Les montants sont des entiers**, en roupies.
+- **Rien n'est « confirmé » par la page.** Seul le commerçant confirme, dans la conversation.
+- **Les horaires sont ceux de Maurice** (`Indian/Mauritius`), quel que soit le fuseau du serveur ou du téléphone.
+
+## Installation
+
+Il faut PHP 8.3 avec `gd`, `exif`, `intl` et `pdo_pgsql`, Composer, Node 22.12 ou plus récent, et PostgreSQL. Le projet a été développé avec PostgreSQL 16 et Node 24.
+
+Créer d'abord deux bases vides : `commande_whatsapp`, et `commande_whatsapp_test` pour les tests. Puis :
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env        # puis y renseigner la connexion à la base
+php artisan key:generate
+php artisan migrate --seed  # tables et commerce de démonstration
+php artisan storage:link    # sans ce lien, les images ne s'affichent pas
+npm ci
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Pour voir le site :
 
-## Contributing
+```bash
+php artisan inertia:start-ssr   # dans un premier terminal
+php artisan serve               # dans un second
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Le menu s'affiche aussi sans le premier processus, mais plus tard : la page attend alors le JavaScript. Pour développer, `composer run dev` recharge la page à chaque modification.
 
-## Code of Conduct
+### Créer le compte du commerçant
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan shop:owner
+```
 
-## Security Vulnerabilities
+La commande demande un e-mail et un mot de passe d'au moins 12 caractères. Il n'y a ni inscription publique ni e-mail « mot de passe oublié » : relancer la commande change l'un et l'autre.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Réglages
 
-## License
+| Variable | Rôle |
+| --- | --- |
+| `SHOP_DEMO` | `true` affiche le bandeau de démonstration, marque les messages comme fictifs et demande aux moteurs de recherche d'ignorer la page. `false` par défaut. |
+| `SHOP_DEMO_WHATSAPP` | Numéro utilisé en démonstration si le commerçant n'en a pas réglé. Vide, WhatsApp laisse choisir le destinataire. |
+| `INERTIA_SSR_URL` | Adresse du rendu côté serveur. À mettre à `http://127.0.0.1:13720`, le port fixé dans `vite.config.js`. |
+| `SESSION_SECURE_COOKIE` | À mettre à `true` en production. |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Le numéro WhatsApp est visible par tous les visiteurs**, puisqu'il figure dans le lien d'envoi. N'utiliser qu'un numéro dont le propriétaire est d'accord.
+
+## Mettre en ligne
+
+Le projet n'est pas en ligne. Avant de l'y mettre :
+
+- `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` en `https`, `SESSION_SECURE_COOKIE=true` ;
+- pour un vrai commerce, `SHOP_DEMO=false` et une base créée **sans** `--seed`. `php artisan shop:owner` crée alors un commerce vide, à remplir dans l'espace commerçant ;
+- compression gzip ou brotli sur le serveur web, et cache long sur `/build` ;
+- `php artisan inertia:start-ssr` gardé actif par un superviseur, et relancé après chaque `npm run build` ;
+- derrière un proxy ou un CDN, le déclarer avec `trustProxies` dans `bootstrap/app.php` ;
+- `upload_max_filesize` à 8 Mo dans PHP. Les photos sont réduites dans le navigateur avant l'envoi, c'est une marge ;
+- sauvegarder la base et `storage/app/public`.
+
+## Tests
+
+```bash
+php artisan test   # prix, options, livraison, horaires, épuisé, espace commerçant
+npm test           # panier, texte du message, accents et caractères spéciaux
+npm run types
+```
+
+Les tests PHP utilisent la base `commande_whatsapp_test`, jamais celle du site.
+
+### Mesures du 29 décembre 2026
+
+En local, avec le menu de démonstration et la compression activée :
+
+| Lighthouse | Performance | Accessibilité | Bonnes pratiques |
+| --- | --- | --- | --- |
+| Téléphone | 97 | 100 | 100 |
+| Ordinateur | 100 | 100 | 100 |
+
+Le référencement est à 66 en démonstration, parce que la page demande à ne pas être indexée, et à 100 avec `SHOP_DEMO=false`.
+
+En 3G lente avec un processeur ralenti quatre fois, le menu est lisible après 2,3 s et les boutons répondent après 7,1 s. Un appui fait entre les deux est gardé, puis exécuté.
+
+## Où trouver quoi
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/Support` | Calcul de la commande, horaires, menu public, photos |
+| `resources/js/lib` | Panier, texte du message, animation, langues |
+| `resources/js/pages/menu.tsx` | La page client |
+| `resources/js/pages/merchant` | L'espace commerçant |
+| `database/seeders/DemoSeeder.php` | Le commerce inventé |
+| `maquettes` | Les deux directions visuelles du départ |
+| `docs/portfolio` | Captures et texte de présentation |
+
+## Images et polices
+
+- Les 13 illustrations de plats (`database/demo`) ont été dessinées pour ce projet. Aucune photo extérieure n'est utilisée.
+- Ubuntu Sans et Montserrat sont servies par le site. Leurs licences sont dans `resources/fonts`.

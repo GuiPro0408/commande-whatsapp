@@ -6,6 +6,7 @@ import { ProductRow } from '@/components/product-row';
 import { ProductSheet } from '@/components/product-sheet';
 import { Sheet } from '@/components/sheet';
 import { addLine, cartSubtotal, countItems, emptyCheckout, parseCart, parseCheckout, priceLines, setQuantity } from '@/lib/cart';
+import { replayEarlyTaps } from '@/lib/early-taps';
 import { describeStatus, formatPrice, texts } from '@/lib/i18n';
 import { useStoredState } from '@/lib/use-stored-state';
 import type { CartLine, Category, Checkout, DeliveryZone, Locale, Product, Shop } from '@/types';
@@ -34,6 +35,13 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
             setHasRemovedItems(true);
         }
     }, [cart, lines, setCart]);
+
+    // Après les effets d'Inertia, sinon l'ouverture du panier recharge un routeur pas encore prêt.
+    useEffect(() => {
+        const timer = setTimeout(replayEarlyTaps);
+
+        return () => clearTimeout(timer);
+    }, []);
 
     const add = (line: CartLine, product: Product) => {
         setCart((current) => addLine(current, line));

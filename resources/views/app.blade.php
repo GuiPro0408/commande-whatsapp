@@ -12,7 +12,31 @@
             <link rel="preload" href="{{ Vite::asset("resources/fonts/{$font}.woff2") }}" as="font" type="font/woff2" crossorigin>
         @endforeach
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @if (Vite::isRunningHot())
+            @vite('resources/css/app.css')
+        @else
+            {{-- 7 ko compressés : dans la page, ils évitent un aller-retour avant le premier affichage. --}}
+            <style>{!! Vite::content('resources/css/app.css') !!}</style>
+        @endif
+        @if ($page['component'] === 'menu')
+            {{-- Connexion lente : le menu s'affiche avant que React réponde. On garde les appuis, rejoués par early-taps.ts. --}}
+            <script>
+                window.earlyTaps = {
+                    buttons: [],
+                    keep(event) {
+                        const button = event.target.closest('button');
+                        const { buttons } = window.earlyTaps;
+
+                        if (button && !buttons.includes(button)) {
+                            buttons.push(button);
+                            button.setAttribute('aria-busy', 'true');
+                        }
+                    },
+                };
+                document.addEventListener('click', window.earlyTaps.keep, true);
+            </script>
+        @endif
+        @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
             <title>{{ config('app.name') }}</title>
         </x-inertia::head>

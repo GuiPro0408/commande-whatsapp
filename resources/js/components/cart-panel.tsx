@@ -146,7 +146,7 @@ export function CartPanel({ lines, checkout, zones, shop, locale, hasRemovedItem
                 </div>
             ) : (
                 <form ref={formRef} noValidate onSubmit={verify} className="flex min-h-0 flex-1 flex-col">
-                    <div data-scroller className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6">
+                    <div data-scroller className="min-h-0 flex-1 scroll-py-4 overflow-y-auto overscroll-contain px-5 pb-6">
                         <ul>
                             {lines.map((line, index) => (
                                 <li key={line.key} className="border-b-2 border-white/30 py-4">

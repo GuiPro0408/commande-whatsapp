@@ -107,8 +107,8 @@ export function CheckoutFields({ checkout, zones, slots, errors, locale, onChang
 
 function Choice({ name, checked, onSelect, children }: { name: string; checked: boolean; onSelect: () => void; children: ReactNode }) {
     return (
-        <label className="flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-white px-4 py-2 text-lg font-bold has-checked:border-turmeric has-checked:bg-turmeric has-checked:text-petrol has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-white">
-            <input type="radio" name={name} checked={checked} onChange={onSelect} className="sr-only" />
+        <label className="relative flex min-h-14 flex-1 cursor-pointer items-center justify-center gap-3 rounded-lg border-2 border-white px-4 py-2 text-lg font-bold has-checked:border-turmeric has-checked:bg-turmeric has-checked:text-petrol has-focus-visible:outline-4 has-focus-visible:outline-offset-2 has-focus-visible:outline-white">
+            <input type="radio" name={name} checked={checked} onChange={onSelect} className="absolute inset-0 cursor-pointer opacity-0" />
             {children}
         </label>
     );
