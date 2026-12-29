@@ -1,11 +1,62 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
+import { CartPanel } from '@/components/cart-panel';
 import { CategoryNav, sectionId } from '@/components/category-nav';
 import { ProductRow } from '@/components/product-row';
-import { describeStatus, texts } from '@/lib/i18n';
-import type { Category, Locale, Shop } from '@/types';
+import { ProductSheet } from '@/components/product-sheet';
+import { Sheet } from '@/components/sheet';
+import { addLine, cartSubtotal, countItems, emptyCheckout, parseCart, parseCheckout, priceLines, setQuantity } from '@/lib/cart';
+import { describeStatus, formatPrice, texts } from '@/lib/i18n';
+import { useStoredState } from '@/lib/use-stored-state';
+import type { CartLine, Category, Checkout, DeliveryZone, Locale, Product, Shop } from '@/types';
 
-export default function Menu({ locale, shop, menu }: { locale: Locale; shop: Shop; menu: Category[] }) {
+type MenuProps = { locale: Locale; shop: Shop; zones: DeliveryZone[]; menu: Category[] };
+
+const noLines: CartLine[] = [];
+
+export default function Menu({ locale, shop, zones, menu }: MenuProps) {
     const t = texts[locale];
+    const [cart, setCart] = useStoredState('commande.panier', noLines, parseCart);
+    const [savedCheckout, setCheckout] = useStoredState('commande.client', emptyCheckout, parseCheckout);
+    const [pickedProduct, setPickedProduct] = useState<Product | null>(null);
+    const [isCartOpen, setIsCartOpen] = useState(false);
+    const [announcement, setAnnouncement] = useState('');
+    const [hasRemovedItems, setHasRemovedItems] = useState(false);
+    const lines = useMemo(() => priceLines(cart, menu), [cart, menu]);
+    // Le commerçant a pu arrêter la livraison depuis la dernière visite.
+    const checkout: Checkout = zones.length > 0 ? savedCheckout : { ...savedCheckout, mode: 'pickup' };
+    const itemCount = countItems(lines.map(({ line }) => line));
+
+    // Le menu a changé depuis la dernière visite : on retire ce qui n'existe plus, et on le dit.
+    useEffect(() => {
+        if (lines.length < cart.length) {
+            setCart(lines.map(({ line }) => line));
+            setHasRemovedItems(true);
+        }
+    }, [cart, lines, setCart]);
+
+    const add = (line: CartLine, product: Product) => {
+        setCart((current) => addLine(current, line));
+        setAnnouncement(t.added(product.name));
+        setPickedProduct(null);
+    };
+
+    const pick = (product: Product) =>
+        product.optionGroups.length > 0 ? setPickedProduct(product) : add({ productId: product.id, optionIds: [], quantity: 1 }, product);
+
+    const openCart = () => {
+        setIsCartOpen(true);
+        setAnnouncement('');
+        // La page a pu rester ouverte longtemps : horaires, prix et produits épuisés à jour.
+        router.reload();
+    };
+
+    const closeCart = () => {
+        setIsCartOpen(false);
+        setHasRemovedItems(false);
+    };
+
+    const changeCheckout = (changes: Partial<Checkout>) => setCheckout((current) => ({ ...current, ...changes }));
     const other = locale === 'fr' ? { locale: 'en', href: '/en' } : { locale: 'fr', href: '/' };
 
     return (
@@ -19,7 +70,7 @@ export default function Menu({ locale, shop, menu }: { locale: Locale; shop: Sho
             </a>
 
             <div className="lg:grid lg:min-h-dvh lg:grid-cols-[1fr_20rem]">
-                <div className="pb-24 lg:pb-16">
+                <div className="pb-44 lg:pb-16">
                     {shop.demo && <p className="bg-white px-4 py-1.5 text-center text-sm font-semibold">{t.demo}</p>}
 
                     <header className="px-5 pt-7 lg:px-12 lg:pt-14">
@@ -51,7 +102,15 @@ export default function Menu({ locale, shop, menu }: { locale: Locale; shop: Sho
                                 </h2>
                                 <ul className="lg:grid lg:grid-cols-2 lg:gap-x-10">
                                     {category.products.map((product) => (
-                                        <ProductRow key={product.id} product={product} locale={locale} eager={index === 0} />
+                                        <ProductRow
+                                            key={product.id}
+                                            product={product}
+                                            locale={locale}
+                                            eager={index === 0}
+                                            canOrder={shop.status.open}
+                                            quantityInCart={countItems(cart.filter((line) => line.productId === product.id))}
+                                            onPick={pick}
+                                        />
                                     ))}
                                 </ul>
                             </section>
@@ -61,8 +120,45 @@ export default function Menu({ locale, shop, menu }: { locale: Locale; shop: Sho
 
                 <aside className="on-petrol fixed inset-x-0 bottom-0 border-t-[6px] border-white bg-petrol pb-[env(safe-area-inset-bottom)] text-white lg:sticky lg:top-0 lg:h-dvh lg:border-t-0 lg:border-l-8 lg:pt-14">
                     <CategoryNav categories={menu} locale={locale} />
+                    <div className="px-3.5 pt-0.5 pb-3.5 lg:px-6 lg:pt-8">
+                        <button
+                            type="button"
+                            aria-haspopup="dialog"
+                            onClick={openCart}
+                            className="flex h-16 w-full items-center justify-between gap-3 rounded-xl bg-turmeric px-5 text-xl font-extrabold text-petrol"
+                        >
+                            <span>
+                                {t.cart} · {itemCount || t.empty}
+                            </span>
+                            {itemCount > 0 && <span className="tabular-nums">{formatPrice(cartSubtotal(lines))}</span>}
+                        </button>
+                    </div>
+                    {hasRemovedItems && <p className="px-5 pb-3.5 font-bold lg:px-6">{t.removed}</p>}
+                    <p role="status" className="sr-only">
+                        {announcement}
+                    </p>
                 </aside>
             </div>
+
+            <Sheet isOpen={pickedProduct !== null} onClose={() => setPickedProduct(null)} labelledBy="titre-produit" className="sheet-product">
+                {pickedProduct && (
+                    <ProductSheet product={pickedProduct} locale={locale} onAdd={(line) => add(line, pickedProduct)} onClose={() => setPickedProduct(null)} />
+                )}
+            </Sheet>
+
+            <Sheet isOpen={isCartOpen} onClose={closeCart} labelledBy="titre-panier" className="sheet-cart on-petrol">
+                <CartPanel
+                    lines={lines}
+                    checkout={checkout}
+                    zones={zones}
+                    shop={shop}
+                    locale={locale}
+                    onCheckoutChange={changeCheckout}
+                    onQuantityChange={(key, quantity) => setCart((current) => setQuantity(current, key, quantity))}
+                    hasRemovedItems={hasRemovedItems}
+                    onClose={closeCart}
+                />
+            </Sheet>
         </>
     );
 }

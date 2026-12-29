@@ -28,11 +28,10 @@ class DemoSeeder extends Seeder
         DB::transaction(function (): void {
             Shop::create(['name' => 'Kwin Lari', 'whatsapp_number' => config('shop.demo_whatsapp') ?: null]);
 
-            // Fermé le lundi.
-            foreach ([2, 3, 4, 5, 6] as $weekday) {
-                OpeningHour::create(['weekday' => $weekday, 'opens_at' => '10:00', 'closes_at' => '20:00']);
+            // Horaires larges, pour que la démonstration soit utilisable toute la journée.
+            foreach (range(1, 7) as $weekday) {
+                OpeningHour::create(['weekday' => $weekday, 'opens_at' => '07:00', 'closes_at' => '23:00']);
             }
-            OpeningHour::create(['weekday' => 7, 'opens_at' => '10:00', 'closes_at' => '14:00']);
 
             foreach ([['Zone A (exemple)', 50], ['Zone B (exemple)', 100]] as $position => [$name, $fee]) {
                 DeliveryZone::create(['name' => $name, 'fee' => $fee, 'position' => $position]);

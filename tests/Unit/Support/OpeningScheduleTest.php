@@ -110,4 +110,51 @@ class OpeningScheduleTest extends TestCase
         $this->assertSame(['time' => '10:00', 'weekday' => 1, 'inDays' => 1], $opensAt('2027-01-03 23:59'));
         $this->assertSame(['time' => '18:00', 'weekday' => 6, 'inDays' => 5], $opensAt('2026-12-28 21:00'));
     }
+
+    public function test_slots_are_the_quarter_hours_left_before_closing(): void
+    {
+        $slots = fn (string $time) => $this->schedule()->slotsAt($this->at($time));
+
+        $this->assertSame(['19:15', '19:30', '19:45'], $slots('2026-12-28 19:00:00'));
+        $this->assertSame(['19:30', '19:45'], $slots('2026-12-28 19:15:01'));
+        $this->assertSame([], $slots('2026-12-28 19:50'));
+        $this->assertSame([], $slots('2026-12-28 21:00'));
+    }
+
+    public function test_slots_continue_after_midnight(): void
+    {
+        $slots = $this->schedule()->slotsAt($this->at('2027-01-02 23:40'));
+
+        $this->assertSame(['23:45', '00:00', '00:15', '00:30', '00:45'], $slots);
+    }
+
+    public function test_slots_of_a_shop_that_never_closes_stop_after_a_day(): void
+    {
+        $everyDay = array_map(fn (int $day) => ['weekday' => $day, 'opens_at' => '00:00', 'closes_at' => '00:00'], range(1, 7));
+
+        $slots = (new OpeningSchedule($everyDay))->slotsAt($this->at('2026-12-28 12:00'));
+
+        $this->assertCount(95, $slots);
+    }
+
+    public static function requestedTimes(): array
+    {
+        return [
+            'plus tard ce soir' => ['19:45', '2026-12-28 18:00', true],
+            'la minute en cours' => ['18:00', '2026-12-28 18:00:40', true],
+            'déjà passée' => ['17:30', '2026-12-28 18:00', false],
+            'à la fermeture' => ['20:00', '2026-12-28 18:00', false],
+            'pendant la pause de midi' => ['15:00', '2026-12-28 13:00', false],
+            'au prochain service' => ['18:00', '2026-12-28 13:00', false],
+            'après minuit, encore ouvert' => ['00:30', '2027-01-02 22:00', true],
+            'après minuit, fermé' => ['01:00', '2027-01-02 22:00', false],
+            'boutique fermée' => ['18:00', '2026-12-28 15:00', false],
+        ];
+    }
+
+    #[DataProvider('requestedTimes')]
+    public function test_requested_time_must_fall_before_closing(string $time, string $now, bool $accepted): void
+    {
+        $this->assertSame($accepted, $this->schedule()->acceptsTime($time, $this->at($now)));
+    }
 }

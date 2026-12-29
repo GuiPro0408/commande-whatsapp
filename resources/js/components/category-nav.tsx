@@ -57,7 +57,7 @@ export function CategoryNav({ categories, locale }: { categories: Category[]; lo
                         <a
                             href={`#${sectionId(category)}`}
                             aria-current={category.id === currentId ? 'true' : undefined}
-                            className="flex h-15 items-center justify-center border-t-[5px] border-transparent px-3 pb-1 text-[1.05rem] font-bold whitespace-nowrap aria-[current]:border-turmeric aria-[current]:text-turmeric lg:h-16 lg:justify-start lg:border-t-0 lg:border-l-8 lg:px-8 lg:pb-0 lg:text-xl"
+                            className="flex h-15 items-center -outline-offset-6 justify-center border-t-[5px] border-transparent px-3 pb-1 text-[1.05rem] font-bold whitespace-nowrap aria-[current]:border-turmeric aria-[current]:text-turmeric lg:h-16 lg:justify-start lg:border-t-0 lg:border-l-8 lg:px-8 lg:pb-0 lg:text-xl"
                         >
                             {category.name}
                         </a>

@@ -58,6 +58,47 @@ final class OpeningSchedule
     }
 
     /**
+     * Quarts d'heure proposés au client, du prochain jusqu'à la fermeture en cours (24 h au plus).
+     *
+     * @return list<string>
+     */
+    public function slotsAt(DateTimeInterface $moment): array
+    {
+        $closesAt = $this->closesAt($moment);
+
+        if ($closesAt === null) {
+            return [];
+        }
+
+        $moment = $this->local($moment);
+        $slot = $moment->startOfMinute()->addMinutes(15 - $moment->minute % 15);
+        $end = min($closesAt, $moment->addDay());
+        $slots = [];
+
+        while ($slot < $end) {
+            $slots[] = $slot->format('H:i');
+            $slot = $slot->addMinutes(15);
+        }
+
+        return $slots;
+    }
+
+    /** L'heure demandée (« HH:MM ») est-elle encore à venir, avant la fermeture en cours ? */
+    public function acceptsTime(string $time, DateTimeInterface $moment): bool
+    {
+        $closesAt = $this->closesAt($moment);
+
+        if ($closesAt === null) {
+            return false;
+        }
+
+        $moment = $this->local($moment)->startOfMinute();
+        $wanted = $moment->setTimeFromTimeString($time);
+
+        return ($wanted < $moment ? $wanted->addDay() : $wanted) < $closesAt;
+    }
+
+    /**
      * Ce que le client a besoin de savoir, en heure de Maurice.
      *
      * @return array{open: bool, closesAt: ?string, opensAt: ?array{time: string, weekday: int, inDays: int}}
