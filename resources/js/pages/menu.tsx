@@ -86,7 +86,14 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
 
             <div className="lg:grid lg:min-h-dvh lg:grid-cols-[1fr_20rem]">
                 <div className="pb-44 lg:pb-16">
-                    {shop.demo && <p className="bg-white px-4 py-1.5 text-center text-sm font-semibold">{t.demo}</p>}
+                    {shop.demo && (
+                        <p className="flex flex-wrap items-baseline justify-center gap-x-1.5 bg-white px-4 py-1.5 text-center text-sm font-semibold">
+                            {t.demo}.
+                            <a href="https://guillaumejuste.com" target="_blank" rel="noopener" className="py-0.5 underline underline-offset-4">
+                                {t.madeBy}
+                            </a>
+                        </p>
+                    )}
 
                     <header className="px-5 pt-7 lg:px-12 lg:pt-14">
                         <h1 className="origin-bottom-left -rotate-4 font-sign text-[clamp(2.75rem,16.5vw,4.25rem)] leading-[0.85] tracking-[-0.045em] text-balance [text-shadow:3px_3px_0_#fff] lg:text-[7rem] lg:[text-shadow:5px_5px_0_#fff]">
@@ -131,6 +138,20 @@ export default function Menu({ locale, shop, zones, menu }: MenuProps) {
                             </section>
                         ))}
                     </main>
+
+                    {shop.demo && (
+                        <footer className="mt-10 px-5 lg:mt-16 lg:px-12">
+                            <a
+                                href="https://guillaumejuste.com/contact?need=shop"
+                                target="_blank"
+                                rel="noopener"
+                                className="block rounded-xl bg-white px-5 py-4 lg:max-w-md"
+                            >
+                                <span className="block text-lg leading-snug font-extrabold underline underline-offset-4">{t.wantOne}</span>
+                                <span className="mt-1 block text-sm font-semibold">{t.madeBy}, guillaumejuste.com</span>
+                            </a>
+                        </footer>
+                    )}
                 </div>
 
                 <aside className="on-petrol fixed inset-x-0 bottom-0 border-t-[6px] border-white bg-petrol pb-[env(safe-area-inset-bottom)] text-white lg:sticky lg:top-0 lg:h-dvh lg:border-t-0 lg:border-l-8 lg:pt-14">
