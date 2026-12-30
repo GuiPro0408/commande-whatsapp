@@ -2,6 +2,8 @@ import type { Locale, ProblemCode, ShopStatus } from '@/types';
 
 const fr = {
     demo: 'Démonstration\u00a0: ce commerce n’existe pas',
+    madeBy: 'Fait par Guillaume Juste',
+    wantOne: 'Envie d’une page comme celle-ci pour votre commerce\u00a0?',
     menu: 'Menu',
     categories: 'Catégories du menu',
     skipToMenu: 'Aller au menu',
@@ -78,6 +80,8 @@ const fr = {
 
 const en: typeof fr = {
     demo: 'Demo: this business does not exist',
+    madeBy: 'Made by Guillaume Juste',
+    wantOne: 'Want a page like this for your shop?',
     menu: 'Menu',
     categories: 'Menu categories',
     skipToMenu: 'Skip to menu',
