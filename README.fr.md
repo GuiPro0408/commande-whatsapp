@@ -4,9 +4,9 @@
 
 Une page de commande pour un petit commerce de bouche à Maurice. Le client choisit dans le menu, la page écrit la commande, et il l'envoie lui-même par WhatsApp. Le commerçant répond dans la conversation, comme il le fait déjà.
 
-**[Essayer la démonstration](https://kwin-lari.guillaumejuste.com)**
+**[Essayer la démonstration](https://kwin-lari.guillaumejuste.com/fr)**
 
-![Le menu, le panier et le message prêt, sur téléphone](docs/portfolio/telephones.png)
+![Le menu, le panier et le message prêt, sur téléphone](docs/portfolio/telephones-fr.png)
 
 > **Démonstration.** « Kwin Lari » est un commerce inventé. Ses prix, ses horaires et ses zones de livraison aussi. Le bandeau en haut du menu et la première ligne du message le rappellent.
 
