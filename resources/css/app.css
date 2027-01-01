@@ -47,6 +47,8 @@
     }
 
     body {
+        min-height: 100dvh;
+        background: var(--color-turmeric);
         font-weight: 500;
     }
 
@@ -56,6 +58,11 @@
         outline: 4px solid var(--color-petrol);
         outline-offset: 3px;
         border-radius: 4px;
+    }
+
+    /* La main sur tout ce qui répond à un clic : Tailwind laisse la flèche sur les boutons. */
+    :is(button, select, summary, [type='checkbox'], [type='radio'], [type='file']):not(:disabled) {
+        cursor: pointer;
     }
 
     .on-petrol :focus-visible {
@@ -70,8 +77,14 @@
 }
 
 @layer components {
+    /*
+     * La place de la barre de défilement reste prise : sans elle, la page bougeait à l'ouverture.
+     * Cette bande prend la couleur du mur sous le voile du panneau.
+     */
     html:has(dialog[open]) {
         overflow: hidden;
+        scrollbar-gutter: stable;
+        background: color-mix(in srgb, var(--color-petrol) 82%, var(--color-turmeric));
     }
 
     /* Appui déjà pris en compte, la page finit de charger. */
